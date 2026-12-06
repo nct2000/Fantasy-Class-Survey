@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which Fantasy Class Are You? A Personality Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ead6; --surface:#fbf5e6; --ink:#2b2118; --muted:#7a6a55; --line:#d9c9a8;
+  --accent:#8c2f1b; --accent-ink:#fff7ea; --gold:#b8862b; --bar:#e6d8b8; --agree:#8c2f1b; --disagree:#4d6b78;
+  --r-sm:8px; --r-md:14px; --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px;
+  --font-title:'Cinzel',Georgia,serif; --font-body:'Inter',system-ui,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15110e; --surface:#211a15; --ink:#f0e4cc; --muted:#a8977c; --line:#3a2e24;
+    --accent:#e0623f; --accent-ink:#1a0f0a; --gold:#e3b04b; --bar:#33281f; --agree:#e0623f; --disagree:#7fb0c4;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15110e; --surface:#211a15; --ink:#f0e4cc; --muted:#a8977c; --line:#3a2e24;
+  --accent:#e0623f; --accent-ink:#1a0f0a; --gold:#e3b04b; --bar:#33281f; --agree:#e0623f; --disagree:#7fb0c4;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.6;min-height:100vh;display:flex;justify-content:center;padding:var(--s4) var(--s3)}
+main{width:100%;max-width:640px}
+h1,h2,h3{font-family:var(--font-title);margin:0;letter-spacing:.02em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);box-shadow:0 2px 0 var(--line)}
+.eyebrow{color:var(--gold);font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+.hero{text-align:center;padding:var(--s5) var(--s4)}
+.big{font-size:3.4rem;line-height:1.1}
+.hero h1{font-size:1.8rem;line-height:1.25;margin:var(--s2) 0 var(--s3)}
+.hero p{color:var(--muted);margin:0 0 var(--s3)}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-sm);padding:12px 28px;cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.lk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.progress{height:6px;background:var(--bar);border-radius:99px;overflow:hidden;margin:var(--s2) 0 var(--s5)}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.q{font-family:var(--font-body);font-weight:500;font-size:1.3rem;line-height:1.5;margin:0 0 var(--s5);min-height:5.8rem;text-align:center}
+.scale{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);max-width:420px;margin:0 auto}
+.lk{border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0;transition:background .12s,transform .12s}
+.lk:hover{transform:scale(1.08)}
+.lk[data-v="-2"]{width:52px;height:52px;border-color:var(--disagree)}
+.lk[data-v="-1"]{width:40px;height:40px;border-color:var(--disagree)}
+.lk[data-v="0"]{width:32px;height:32px}
+.lk[data-v="1"]{width:40px;height:40px;border-color:var(--agree)}
+.lk[data-v="2"]{width:52px;height:52px;border-color:var(--agree)}
+.lk[data-v="-2"].on,.lk[data-v="-1"].on{background:var(--disagree)}
+.lk[data-v="1"].on,.lk[data-v="2"].on{background:var(--agree)}
+.lk[data-v="0"].on{background:var(--muted)}
+.ends{display:flex;justify-content:space-between;max-width:420px;margin:var(--s2) auto 0;font-size:.85rem;font-weight:600}
+.ends span:first-child{color:var(--disagree)} .ends span:last-child{color:var(--agree)}
+.nav{margin-top:var(--s4);font-size:.9rem}
+.nav button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:var(--s1) 0}
+.nav button:disabled{opacity:.3;cursor:default}
+.res{text-align:center}
+.res h2{font-size:2.2rem;margin:var(--s2) 0}
+.kind{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 12px;font-size:.78rem;margin:0 var(--s1) var(--s2)}
+.tag{font-style:italic;color:var(--gold);margin:0 0 var(--s3)}
+.d{text-align:left;margin:0 0 var(--s3)}
+h3{font-size:1rem;text-align:left;margin:var(--s4) 0 var(--s2);color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s2)}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:.85rem;color:var(--muted)}
+.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.ab{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2);text-align:center}
+.ab b{display:block;font-family:var(--font-title);font-size:1.6rem;line-height:1.2}
+.ab small{color:var(--muted);font-size:.75rem;letter-spacing:.08em}
+.ab.hi{border-color:var(--accent)}
+.stat{display:grid;grid-template-columns:140px 1fr 42px;align-items:center;gap:var(--s2);font-size:.9rem;margin-bottom:10px;text-align:left}
+.stat .b{height:10px;background:var(--bar);border-radius:99px;overflow:hidden}
+.stat .b i{display:block;height:100%;background:var(--gold);width:0;transition:width .7s}
+.stat.top .b i{background:var(--accent)}
+.axis{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:var(--s2);font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.axis .b{height:8px;background:var(--bar);border-radius:99px;position:relative}
+.axis .b i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+.axis span:last-child{text-align:right}
+.note{color:var(--muted);font-size:.85rem;margin:var(--s3) 0;text-align:left}
+.ls{margin:0 0 var(--s2);padding-left:20px;text-align:left}.ls li{margin-bottom:6px}
+[hidden]{display:none!important}
+@media (max-width:420px){.stat{grid-template-columns:110px 1fr 38px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="skin">
+@property --glow{syntax:'<color>';inherits:true;initial-value:#3b6cf6}
+:root{--bg:#f5f2ff;--surface:#ffffff;--ink:#1e1646;--muted:#6a6293;--line:#ded8f7;--accent:#6f4bff;--accent-ink:#ffffff;--bar:#e9e4fb;--agree:#f08a1c;--disagree:#4c7dff;--star:#8a78e0;--glow:#3b6cf6;--font-title:'Cinzel Decorative',Georgia,serif;--font-body:'Nunito',system-ui,sans-serif;transition:--glow .9s ease}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e0a23;--surface:#1a1442;--ink:#f3efff;--muted:#a9a1d6;--line:#352b72;--accent:#a58bff;--accent-ink:#120c33;--bar:#2a2060;--agree:#ffb04d;--disagree:#7aa2ff;--star:#ffffff}}
+:root[data-theme="dark"]{--bg:#0e0a23;--surface:#1a1442;--ink:#f3efff;--muted:#a9a1d6;--line:#352b72;--accent:#a58bff;--accent-ink:#120c33;--bar:#2a2060;--agree:#ffb04d;--disagree:#7aa2ff;--star:#ffffff}
+html{background:var(--bg)}
+body{background:transparent;font-family:var(--font-body)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 50% -5%,color-mix(in srgb,var(--glow) 38%,transparent),transparent 70%),radial-gradient(1.5px 1.5px at 12% 22%,var(--star),transparent),radial-gradient(1px 1px at 78% 14%,var(--star),transparent),radial-gradient(1.5px 1.5px at 88% 62%,var(--star),transparent),radial-gradient(1px 1px at 30% 78%,var(--star),transparent),radial-gradient(1px 1px at 55% 40%,var(--star),transparent),radial-gradient(1.5px 1.5px at 6% 88%,var(--star),transparent)}
+h1,h2,h3{font-family:var(--font-title)}
+.card{border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);box-shadow:0 24px 70px -34px var(--glow)}
+.eyebrow{text-transform:none;letter-spacing:.02em;font-size:.9rem;color:var(--accent);font-weight:800}
+.hero .big{display:none}
+.hero h1{font-size:2rem;font-weight:900}
+.btn{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:14px 34px;font-weight:800;box-shadow:0 10px 30px -10px var(--glow)}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 var(--s4)}
+.rt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 8px;border-radius:16px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.rt svg{width:38px;height:38px}.rt span{font-size:.68rem;font-weight:800;color:var(--ink)}
+.rt svg *,.qemb svg *,#r-icon svg *{fill:color-mix(in srgb,currentColor 14%,transparent)}
+.progress{height:8px;margin-bottom:var(--s4)}.progress i{background:linear-gradient(90deg,var(--glow),var(--accent))}
+.qemb{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:var(--glow);background:color-mix(in srgb,var(--glow) 16%,transparent);box-shadow:0 0 36px -8px var(--glow)}
+.qemb svg{width:48px;height:48px}
+.q{font-family:var(--font-body);font-weight:800;font-size:1.35rem;min-height:5.2rem;margin-bottom:var(--s4)}
+.lk{border-width:3px}.lk.on{box-shadow:0 0 20px var(--glow)}
+#result{overflow:hidden}
+#result::before{content:"";display:block;height:6px;margin:-24px -24px 20px;background:linear-gradient(90deg,transparent,var(--glow),transparent)}
+#r-icon{width:132px;height:132px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;color:var(--glow);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 26%,transparent),transparent 72%);box-shadow:0 0 0 2px color-mix(in srgb,var(--glow) 60%,transparent),0 0 50px -8px var(--glow)}
+#r-icon svg{width:78px;height:78px}
+#r-name{font-size:2.4rem;font-weight:900}
+.kind{border-color:var(--glow);color:var(--glow);background:color-mix(in srgb,var(--glow) 12%,transparent);font-weight:800}
+.tag{color:var(--glow);font-size:1.05rem;font-weight:700}
+h3{color:var(--ink);font-size:1rem;margin:30px 0 10px}
+.core,.grow{text-align:left;border-radius:16px;padding:16px 18px;margin-top:22px;background:color-mix(in srgb,var(--glow) 10%,transparent)}
+.duo,.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.box,.tile{text-align:left;border-radius:16px;padding:14px 16px}
+.core h3,.grow h3,.box h3,.tile h3{margin:0 0 8px}.core .d,.grow .d,.tile .d{margin:0}
+.good{background:color-mix(in srgb,#2fb36b 12%,transparent);border:1px solid color-mix(in srgb,#2fb36b 45%,transparent)}
+.warn{background:color-mix(in srgb,#f0a020 13%,transparent);border:1px solid color-mix(in srgb,#f0a020 50%,transparent)}
+.tile{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--glow)}
+.box .ls{margin:0}
+.ab{--c:#f2542d;border-radius:14px;border-color:color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.ab:nth-child(2){--c:#7c5cff}.ab:nth-child(3){--c:#1fa97a}.ab:nth-child(4){--c:#22a7e8}.ab:nth-child(5){--c:#e8a317}.ab:nth-child(6){--c:#f0439a}
+.ab b{color:var(--c);font-family:var(--font-title)}.ab small{color:var(--ink);font-weight:700}
+.ab::after{content:"";display:block;height:6px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,var(--c) var(--p),var(--bar) var(--p))}
+.ab.hi{box-shadow:0 0 0 2px var(--c)}
+.stat .b{height:12px}
+.axis .b{background:linear-gradient(90deg,var(--disagree),var(--agree))}.axis .b i{background:#fff;border:3px solid var(--glow)}
+@media (max-width:560px){.duo,.tiles{grid-template-columns:1fr}}
+</style>
+<style id="codex">
+html:root:not([data-theme="none"]){--bg:#060816;--surface:#12162e;--panel2:#1a2040;--ink:#efe3c6;--muted:#b0a68a;--line:#6b5226;--accent:#d9a441;--accent-ink:#1a1206;--bar:#1d2142;--agree:#f2a93b;--disagree:#5bb4d6;--star:#fff;--gold:#d9a441;--gold2:#ffe2a0;--goldd:#7a5a22;--font-title:'Cinzel',Georgia,serif;--font-body:'Crimson Pro',Georgia,serif;color-scheme:dark}
+html{background:#060816}
+body{font-family:var(--font-body);font-size:1.12rem;color:var(--ink)}
+body::before{background:radial-gradient(60% 40% at 12% 8%,#1d3a8a66,transparent 70%),radial-gradient(55% 40% at 92% 88%,#4a1d8a4d,transparent 70%),radial-gradient(60% 35% at 50% -5%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 70%),radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 78% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 62%,#fff,transparent),radial-gradient(1px 1px at 30% 78%,#fff,transparent),radial-gradient(1px 1px at 55% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 88%,#fff,transparent),radial-gradient(1px 1px at 66% 90%,#fff,transparent),radial-gradient(1px 1px at 42% 8%,#fff,transparent)}
+.card{--cn:linear-gradient(#ffe2a0,#ffe2a0);padding:36px 32px;border:2px solid var(--gold);border-radius:6px;backdrop-filter:none;background:var(--cn) 12px 12px/22px 2px no-repeat,var(--cn) 12px 12px/2px 22px no-repeat,var(--cn) right 12px top 12px/22px 2px no-repeat,var(--cn) right 12px top 12px/2px 22px no-repeat,var(--cn) left 12px bottom 12px/22px 2px no-repeat,var(--cn) left 12px bottom 12px/2px 22px no-repeat,var(--cn) right 12px bottom 12px/22px 2px no-repeat,var(--cn) right 12px bottom 12px/2px 22px no-repeat,linear-gradient(180deg,var(--panel2),var(--surface));box-shadow:inset 0 0 0 6px var(--surface),inset 0 0 0 7px var(--goldd),0 0 50px -14px var(--glow),0 24px 60px -30px #000}
+#result::before{display:none}
+.eyebrow{font-family:var(--font-title);color:var(--gold);font-size:.88rem;font-weight:700;letter-spacing:.12em;text-transform:none}
+h1,h2,h3{font-family:var(--font-title)}
+.hero h1,#r-name{font-family:'Cinzel Decorative','Cinzel',serif;font-weight:900;background:linear-gradient(180deg,#fff2bd,#e0a93b 55%,#9b5f17);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.hero h1{font-size:2.1rem;line-height:1.2}
+.hero p{color:var(--muted)}
+.hero h1+p::before,.q::after{content:"✦ ◆ ✦";display:block;color:var(--gold);letter-spacing:.5em;font-size:.75rem;margin-bottom:12px}
+.q::after{margin:14px 0 0}
+.roster{grid-template-columns:repeat(4,1fr);gap:10px}
+.rt{font-size:1.9rem;line-height:1;padding:12px 2px 8px;border-radius:3px;color:inherit;background:linear-gradient(180deg,#1b2145,#0e1128);border:1px solid var(--goldd);box-shadow:inset 0 0 0 3px #0e1128,inset 0 0 0 4px #5a4420}
+.rt span{font-family:var(--font-title);font-size:.62rem;font-weight:700;color:var(--gold2);letter-spacing:.03em}
+.btn{font-family:var(--font-title);font-weight:700;letter-spacing:.08em;color:#1a1206;background:linear-gradient(180deg,#ffe9a8,#d9a441 55%,#a86f1c);border:0;border-radius:0;padding:15px 48px;box-shadow:none;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
+.btn:hover{filter:brightness(1.12);transform:none}.btn:focus-visible{outline:none;filter:brightness(1.3)}
+.progress{height:18px;padding:2px;border:2px solid var(--gold);border-radius:3px;background:#0a0c1c;margin-bottom:var(--s4)}
+.progress i{border-radius:1px;background:linear-gradient(180deg,#ff8a5c,#d1301c 55%,#7e1208);box-shadow:inset 0 2px 0 #ffffff40}
+.qemb{width:96px;height:96px;font-size:2.8rem;line-height:1;border:3px solid var(--gold);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 40%,#0a0d22),#0a0d22 75%);box-shadow:inset 0 0 0 5px #0a0d22,inset 0 0 0 6px var(--goldd),0 0 30px -6px var(--glow)}
+.q{font-family:var(--font-body);font-weight:600;font-size:1.5rem;line-height:1.4;color:var(--ink)}
+.scale{padding:14px 0;gap:14px}
+.lk{border-radius:3px;border-width:2px;background:#0b0e22;transform:rotate(45deg)}
+.lk:hover{transform:rotate(45deg) scale(1.12)}
+.lk[data-v="-2"],.lk[data-v="2"]{width:40px;height:40px}.lk[data-v="-1"],.lk[data-v="1"]{width:32px;height:32px}.lk[data-v="0"]{width:24px;height:24px}
+.lk[data-v="-2"],.lk[data-v="-1"]{border-color:var(--disagree)}.lk[data-v="1"],.lk[data-v="2"]{border-color:var(--agree)}.lk[data-v="0"]{border-color:var(--muted)}
+.ends span{font-family:var(--font-title);font-size:.8rem}
+.nav button{font-family:var(--font-title);color:var(--gold);font-size:.85rem}
+main:has(#result:not([hidden])){max-width:1020px}
+.top{display:grid;grid-template-columns:330px 1fr;gap:22px;text-align:left}
+.lcol{text-align:center;align-self:start;padding:22px 18px;border:1px solid var(--goldd);border-radius:4px;background:linear-gradient(180deg,#0d1128,#171c3a);box-shadow:inset 0 0 0 3px #0d1128,inset 0 0 0 4px #5a4420}
+#r-icon{width:150px;height:150px;font-size:4.6rem;line-height:1;margin:6px auto 12px;border:3px solid var(--gold);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 45%,#0a0d22),#0a0d22 72%);box-shadow:inset 0 0 0 6px #0a0d22,inset 0 0 0 7px var(--goldd),0 0 46px -6px var(--glow)}
+#r-name{font-size:2rem}
+.kind{font-family:var(--font-title);font-size:.72rem}
+.tag{font-size:1.1rem;font-style:italic}
+.lcol .d{font-size:1rem;text-align:left;color:var(--ink)}
+.rcol{display:grid;gap:12px;align-content:start}
+.core,.grow,.duo,.tiles{margin:0}
+.core,.grow,.box,.tile{background:#0d1128bb;border:1px solid var(--goldd);border-radius:4px}
+.core{border-left:4px solid var(--glow)}.grow{border-left:4px solid var(--gold)}
+.good{background:#12261f88;border-left:4px solid #3fbf7a}.warn{background:#2b1f0c88;border-left:4px solid #e7a335}
+.tile{border-left:4px solid var(--glow);background:#0d1128bb}
+h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
+#result>h3{margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--goldd);text-align:left}
+.sheet{grid-template-columns:repeat(2,1fr);gap:10px}
+.ab{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:8px 12px;border-radius:3px;border:1px solid var(--goldd);background:#0d1128bb}
+.ab small{grid-column:1;grid-row:1;font-family:var(--font-title);font-weight:700;color:var(--gold2);font-size:.8rem}
+.ab b{grid-column:2;grid-row:1;font-size:1.2rem;line-height:1.2}
+.ab::after{grid-column:1/-1;grid-row:2;height:9px;border-radius:2px;margin-top:6px;border:1px solid #000;background:linear-gradient(90deg,var(--c) var(--p),#0a0c1c var(--p))}
+.ab.hi{box-shadow:0 0 0 1px var(--c)}
+.stat .b,.axis .b{border:1px solid #000}.stat .b{background:#0a0c1c}
+#again{margin-top:30px}
+@media (max-width:820px){.top{grid-template-columns:1fr}}
+@media (max-width:560px){.sheet{grid-template-columns:1fr}.card{padding:30px 20px}}
+</style>
+<style id="share">
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.actions .btn{padding:14px 30px}.actions #again{margin:0}
+.btn.alt{background:linear-gradient(180deg,#2a3166,#161a3a);color:var(--gold2)}
+.saved{margin:18px 0 0}.lnk{background:none;border:0;padding:4px;color:var(--gold2);font-family:var(--font-title);font-size:.9rem;cursor:pointer;text-decoration:underline}
+.lnk:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.modal{position:fixed;inset:0;z-index:50;background:#000000d9;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.mbox{width:100%;max-width:400px;padding:14px;background:var(--surface);border:2px solid var(--gold);border-radius:6px}
+.mbox img{display:block;width:100%;height:auto;border:1px solid var(--goldd)}
+.mbox .note{margin:12px 0 0}
+</style>
+<style id="dials">
+.axis{grid-template-columns:96px 1fr 96px;margin-bottom:4px}
+.axis span{font-family:var(--font-title);font-size:.78rem;color:var(--muted)}
+.axis .w{color:var(--gold2);font-weight:700}
+.axnote{text-align:center;font-size:.85rem;color:var(--muted);margin:0 0 14px}
+.nb{display:grid;gap:2px;text-align:left;padding:10px 14px;margin-bottom:10px;border:1px solid var(--goldd);border-left:4px solid var(--c);background:#0d1128bb;border-radius:4px}
+.nb b{font-family:var(--font-title);color:var(--gold2);font-size:.95rem}.nb small{color:var(--muted);font-size:.7rem;margin-left:6px}
+.nb span{color:var(--muted);font-size:.95rem}
+.rt small{font-family:var(--font-title);font-size:.55rem;color:var(--muted);letter-spacing:.08em}
+</style>
+</head>
+<body>
+<main>
+  <section id="intro" class="card hero">
+    <div class="big" aria-hidden="true">🎲</div>
+    <div class="eyebrow">Personality test</div>
+    <h1>Which fantasy class are you?</h1>
+    <p>48 statements about how you think, feel and act. No scenarios, no right answers. Just say how much each one sounds like you.</p>
+    <p>We measure four personality dials. Together they form 16 personality types, and each type is tied to exactly one of the 16 classes below, with a full breakdown of who you are.</p>
+    <div class="roster" id="roster"></div>
+    <button class="btn" id="start">Start the test</button>
+    <p class="saved" id="saved" hidden><button class="lnk" id="resume"></button></p>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="eyebrow" id="count"></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="48" id="pg"><i id="bar"></i></div>
+    <div class="qemb" id="qemb" aria-hidden="true"></div><h2 class="q" id="qtext" tabindex="-1"></h2>
+    <div class="scale" id="scale" role="group" aria-label="How much does this describe you?"></div>
+    <div class="ends"><span>Disagree</span><span>Agree</span></div>
+    <div class="nav"><button id="back">← Previous</button></div>
+  </section>
+
+  <section id="result" class="card res" hidden aria-live="polite">
+    <div class="top"><div class="lcol"><div class="eyebrow">Your class is</div>
+    <div class="big" id="r-icon" aria-hidden="true"></div>
+    <h2 id="r-name"></h2>
+    <div><span class="kind" id="r-role"></span><span class="kind" id="r-code"></span></div>
+    <p class="tag" id="r-tag"></p>
+    <p class="d" id="r-desc"></p>
+    <p class="d" id="r-you"></p>
+
+    </div><div class="rcol"><div class="core"><h3>📜 Your core personality</h3><p class="d" id="r-core"></p></div>
+    <div class="duo"><div class="box good"><h3>✅ Strengths</h3><ul class="ls" id="r-str"></ul></div>
+    <div class="box warn"><h3>⚠️ Blind spots</h3><ul class="ls" id="r-blind"></ul></div></div>
+    <div class="tiles"><div class="tile"><h3>💞 In relationships</h3><p class="d" id="r-rel"></p></div>
+    <div class="tile"><h3>💼 At work and study</h3><p class="d" id="r-work"></p></div>
+    <div class="tile"><h3>🌪️ Under stress</h3><p class="d" id="r-stress"></p></div>
+    <div class="tile"><h3>🛡️ In a group</h3><p class="d" id="r-group"></p></div></div>
+    <div class="grow"><h3>🌱 How to grow</h3><p class="d" id="r-grow"></p></div></div></div>
+
+    <h3>🧭 Your four dials</h3>
+    <div id="r-axes"></div>
+
+    <h3>🔀 Neighboring classes</h3>
+    <div id="r-match"></div>
+
+    
+    <div class="actions"><button class="btn" id="saveimg">🖼️ Save as image</button><button class="btn" id="savepdf">📄 Save as PDF</button><button class="btn" id="share">📤 Share</button><button class="btn alt" id="again">↻ Take it again</button></div>
+    <p class="note" id="status" aria-live="polite" style="text-align:center"></p>
+  </section>
+</main>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Your result card"><div class="mbox"><img id="mimg" alt="Your class result card"><p class="note" style="text-align:center">Press and hold the image (or right-click it) to save it to your device.</p><div class="actions" style="margin-top:12px"><button class="btn" id="mshare">📤 Share</button><button class="btn alt" id="mclose">Close</button></div><p class="note" id="mstatus" aria-live="polite" style="text-align:center"></p></div></div>
+
+<script>
+const AB=["STR","DEX","CON","INT","WIS","CHA"];
+const ABN={STR:"Might",DEX:"Agility",CON:"Endurance",INT:"Intellect",WIS:"Insight",CHA:"Charm"};
+const HI={STR:"direct and assertive",DEX:"quick and adaptable",CON:"resilient and steady",INT:"analytical and curious",WIS:"intuitive and perceptive",CHA:"expressive and persuasive"};
+// [statement, axis, direction]; axes: abilities + ORD (order vs freedom), ALT (selfless vs self-serving), INN (innate vs trained)
+const QS=[
+// axis 0: Realist (+) vs Visionary (-)
+["I trust what I can see and test more than what I can only imagine.",0,1],
+["I would rather fix a real problem today than explore a theory about it.",0,1],
+["I learn best by doing, not by reading about it.",0,1],
+["I judge ideas by whether they work in practice.",0,1],
+["I prefer clear facts and concrete details over symbolism and metaphor.",0,1],
+["I feel more at home with tools, places and the physical world than in daydreams.",0,1],
+["I often get lost in daydreams, stories or what-ifs.",0,-1],
+["I notice patterns and hidden meanings that others overlook.",0,-1],
+["I am drawn to mysteries, myths and things that cannot be fully explained.",0,-1],
+["I would rather imagine what could be than manage what is.",0,-1],
+["Symbols, dreams and omens feel meaningful to me.",0,-1],
+["I enjoy abstract ideas even when they have no practical use.",0,-1],
+// axis 1: Instinct (+) vs Discipline (-)
+["I act on my gut and work out the reasons later.",1,1],
+["I do my best work in bursts of inspiration, not on a schedule.",1,1],
+["I rely on natural talent more than structured practice.",1,1],
+["My emotions strongly shape what I do.",1,1],
+["I am happiest when I can improvise.",1,1],
+["I would rather follow a feeling than a plan.",1,1],
+["I improve through steady, repeated practice.",1,-1],
+["I keep a routine and stick to it.",1,-1],
+["I think carefully before I commit to a choice.",1,-1],
+["I stay calm and controlled even when things get intense.",1,-1],
+["I prefer to master one craft step by step.",1,-1],
+["I prepare thoroughly so there are few surprises.",1,-1],
+// axis 2: Social (+) vs Lone (-)
+["I feel energized after spending time with a lot of people.",2,1],
+["I naturally take the lead or speak up in a group.",2,1],
+["I would rather work with a team than alone.",2,1],
+["I make friends easily and enjoy being known.",2,1],
+["I like having an audience or people who rely on me.",2,1],
+["I am happiest when I am surrounded by company.",2,1],
+["I need plenty of time alone to recharge.",2,-1],
+["I prefer to rely on myself rather than on others.",2,-1],
+["I would rather stay in the background and observe.",2,-1],
+["I keep my inner thoughts private, even from friends.",2,-1],
+["Small talk drains me.",2,-1],
+["I do my best thinking and work in solitude.",2,-1],
+// axis 3: Giving (+) vs Ambitious (-)
+["I often put other people's needs ahead of my own.",3,1],
+["I would sacrifice something real to protect a stranger.",3,1],
+["Seeing someone suffer makes me want to act immediately.",3,1],
+["I find purpose in helping or serving others.",3,1],
+["I forgive easily and give people second chances.",3,1],
+["I measure my success by how well the people around me are doing.",3,1],
+["I have big personal goals and I am willing to pay a price to reach them.",3,-1],
+["I look out for myself first; others can look after themselves.",3,-1],
+["I believe the right ends can justify questionable means.",3,-1],
+["I want to be the best, and I am not shy about it.",3,-1],
+["I enjoy having influence and leverage over situations.",3,-1],
+["I rarely do something unless I can see what is in it for me.",3,-1]
+];
+// four dials -> 16 codes -> exactly one class each
+const AXD=[["Realist","Visionary","R","V"],["Instinct","Discipline","I","D"],["Social","Lone","S","L"],["Giving","Ambitious","G","A"]];
+const AXP=[["you trust what you can see and test","you live partly in imagination and meaning"],["you act on feeling and improvise","you build skill through practice and self-control"],["you gain energy from people","you recharge alone and think best in solitude"],["you put others first","you pursue your own goals hard"]];
+const TYPES={RISG:"Barbarian",RISA:"Duelist",RILG:"Ranger",RILA:"Rogue",RDSG:"Paladin",RDSA:"Fighter",RDLG:"Artificer",RDLA:"Monk",VISG:"Bard",VISA:"Sorcerer",VILG:"Shaman",VILA:"Warlock",VDSG:"Cleric",VDSA:"Wizard",VDLG:"Druid",VDLA:"Necromancer"};
+// class: [icon,name,tagline,description,role,primary ability (PHB),subclasses,[STR,DEX,CON,INT,WIS,CHA, ORD,ALT,INN]]
+const CL=[
+["🪓","Barbarian","Rage is a feeling you wear well","You are direct, resilient and driven by instinct. You would rather face a problem than discuss it, and your loyalty to the people you love is total.","Frontline bruiser","Strength","Berserker, Wild Heart, World Tree, Zealot",[3,1,3,-1,0,0,-1,0,1]],
+["🎻","Bard","Every table needs someone to make it a story","You are charismatic, quick and creative. You read people, lift the mood and make everyone around you better, usually with a story or a joke.","Support and face","Charisma","Dance, Glamour, Lore, Valor",[0,2,0,0,0,3,-1,1,1]],
+["✨","Cleric","A steady light for everyone around you","You are perceptive, principled and caring. People bring you their troubles because you listen, and you carry a quiet conviction about what is right.","Healer and support","Wisdom","Life, Light, Trickery, War",[1,0,1,0,3,1,1,2,0]],
+["🌿","Druid","You hear what the world is whispering","You are intuitive, patient and tied to something bigger than yourself. Gentle by default, you can be fierce when what you love is threatened.","Shapeshifter and controller","Wisdom","Land, Moon, Sea, Stars",[0,1,1,1,3,0,0,1,1]],
+["⚔️","Fighter","Mastery through practice, courage through habit","You are disciplined, tough and tactical. You get good at things by showing up and doing the work, and people trust you to hold the line.","Versatile martial","Strength or Dexterity","Battle Master, Champion, Eldritch Knight, Psi Warrior",[3,2,2,0,0,0,1,0,-1]],
+["🧘","Monk","Calm mind, sharp reflexes","You are focused, self-possessed and exact. You value discipline and inner balance, and your calm is hardest to shake exactly when things get chaotic.","Mobile striker","Dexterity and Wisdom","Mercy, Shadow, Elements, Open Hand",[0,3,1,0,3,0,2,0,-2]],
+["🛡️","Paladin","Your word is an oath, and you keep it","You are principled, courageous and charismatic. You hold yourself to a high standard and inspire others to do the same, even at personal cost.","Frontline protector","Strength and Charisma","Devotion, Glory, Vengeance, Ancients",[3,0,2,0,0,3,2,2,-1]],
+["🏹","Ranger","The one who finds the way when there is none","You are observant, independent and at ease in the unknown. You prefer to read the situation quietly and act with precision.","Scout and skirmisher","Dexterity and Wisdom","Beast Master, Fey Wanderer, Gloom Stalker, Hunter",[0,3,1,0,3,0,0,1,0]],
+["🗡️","Rogue","Always one move ahead, usually smiling","You are quick, sharp and resourceful. You find the angle others miss, and you would rather trust your wits than a rulebook.","Skill expert and striker","Dexterity","Arcane Trickster, Assassin, Soulknife, Thief",[0,3,0,1,1,2,-1,-1,0]],
+["🔮","Sorcerer","The magic was never learned, it was always there","You are magnetic and instinctive. Your talents feel like part of you, and you run on feeling, presence and a bit of unpredictability.","Innate caster","Charisma","Aberrant, Clockwork, Draconic, Wild Magic",[0,0,1,0,0,3,-1,0,2]],
+["👁️","Warlock","Power has a price, and you negotiated it","You are driven, magnetic and a little secretive. You make bold bargains for what you want and do not apologize for ambition.","Ambitious caster","Charisma","Archfey, Celestial, Fiend, Great Old One",[0,0,0,1,1,3,-1,-2,0]],
+["🧙","Wizard","Knowledge is the only magic that scales","You are curious, analytical and methodical. You understand things by studying them, and your preparation is often the reason things work.","Prepared caster","Intelligence","Abjurer, Diviner, Evoker, Illusionist",[0,1,0,3,1,0,1,0,-2]],
+["⚙️","Artificer","If it does not exist yet, you will build it","You are inventive, practical and always tinkering. You see systems and wonder how to improve them, and you take quiet pride in making things that actually work.","Inventor and problem solver","","",[0,2,1,3,0,0,0,1,0]],
+["💀","Necromancer","You look at what others fear and see the pattern","You are analytical, unflinching and comfortable with the uncomfortable. You study what others avoid, keep your emotions in check and prefer results over comfort.","Strategist of the dark","","",[0,0,2,3,1,0,0,-2,-1]],
+["🥁","Shaman","You feel what the spirits feel","You are intuitive, soulful and deeply attuned to what cannot be seen. You follow feeling over formula, carry old wisdom and move between worlds with ease.","Spirit guide and mystic","","",[1,0,2,0,3,2,-2,1,2]],
+["🤺","Duelist","Elegance is a weapon","You are bold, stylish and thrive on a worthy challenge. You back your confidence with real skill and turn every contest into something people remember.","Showy skirmisher","","",[2,2,1,0,0,2,-1,-1,1]]
+];
+const DETAIL={
+"Barbarian":{core:"You run on strong feelings and you are honest about them. Your energy is big, physical and immediate: you would rather act than deliberate, and when something matters you commit with your whole body. Beneath the intensity is deep loyalty. You protect your people fiercely and remember who showed up for you.",str:["Courage under pressure and the stamina to keep going","Unfiltered honesty people can trust","Fierce loyalty to friends and family"],blind:["You can react before thinking and say things you later regret","Subtlety and long-term planning do not come naturally","You may hide hurt behind anger"],rel:"You love loudly and show it through action: showing up, fixing things, standing between a friend and trouble. You need partners who can handle your intensity and who tell you directly when you have gone too far.",work:"You thrive in hands-on, high-energy roles with clear stakes and real challenges. Paperwork, politics and slow committees drain you. Give yourself a physical outlet or the tension follows you into every meeting.",stress:"Pressure makes you louder and faster. You push through, then crash. Anger is often a cover for exhaustion or for feeling unheard.",group:"You take the first hit so others do not have to, and people feel safer with you around, as long as they know when to give you space to cool off.",w:["Cleric","Bard"],c:["Wizard","Monk"],grow:"Practice a pause. Even three breaths between the feeling and the action turns your raw power into precision."},
+"Bard":{core:"You are a connector. You read rooms instantly, sense what people need to hear and know how to say it. Life feels richer to you when shared, so you turn experiences into stories and strangers into friends. Under the charm sits a restless, creative mind that gets bored by routine.",str:["Reads and adapts to people effortlessly","Lifts the mood and builds trust fast","Creative problem-solving and quick wit"],blind:["You spread yourself thin and start more than you finish","You may wear a mask and avoid real vulnerability","Needing approval can steer your choices"],rel:"You are warm, generous with attention and fun to be around. Your challenge is depth: letting someone see you when you are not performing. Partners who value your honesty over your charm bring out your best.",work:"You excel where people, ideas and communication meet: teaching, marketing, leadership, creative fields, anything with an audience. Repetitive solo work and rigid processes wear you down.",stress:"You get scattered or overly cheerful, using humor to avoid the heavy feeling. Under strain you may overpromise to keep everyone happy.",group:"You are the glue and the morale. You make introductions, defuse tension and keep the group feeling like a team.",w:["Paladin","Fighter"],c:["Rogue","Monk"],grow:"Finish what you start, and let one or two people see the unpolished you. Your best work and friendships come from depth, not just charm."},
+"Cleric":{core:"You are the steady one. You notice when someone is struggling long before they say so, and you feel responsible for helping. You are guided by a clear sense of right and wrong, and you stay calm when others panic because you trust that something deeper holds things together.",str:["Deep empathy and a gift for listening","Calm, reliable presence in a crisis","Strong values that keep you consistent"],blind:["You give until you are empty and forget to ask for help","You can turn preachy or judgmental when others break your values","You may avoid conflict to keep the peace"],rel:"You are a devoted friend and partner who remembers the details of people's lives. Watch for one-sided relationships where you only give; the people who love you want to care for you too.",work:"You do well in care, counseling, education, community and mission-driven work. You need purpose more than status, and roles that make you ignore your values wear you down fast.",stress:"You absorb everyone else's stress and quietly burn out. You may withdraw or become rigid about right and wrong.",group:"You are the heart of the group: healer, mediator and conscience. Others take bigger risks because they know you are behind them.",w:["Fighter","Rogue"],c:["Warlock","Barbarian"],grow:"Treat your own needs as a real responsibility. Rest is not selfish; it is what lets you keep helping."},
+"Druid":{core:"You are an old soul with a deep connection to the natural world, to cycles, seasons and the long view. You observe more than you speak, trust intuition and prefer harmony over dominance. You can be gentle and patient for a long time, then surprisingly fierce when something you love is threatened.",str:["Patient, long-term perspective","Intuition for people, places and moods","Adaptability and calm in changing conditions"],blind:["You can seem distant, absorbed in your inner world","You may resist structure and institutions","You are slow to say what you actually want"],rel:"You prefer a few deep bonds over many casual ones. You show love through presence, shared quiet and small acts of care, and you need partners who respect your alone time.",work:"You do best with autonomy, nature, craft or healing: research, environmental work, wellness, design, anything where you can follow your own rhythm.",stress:"You retreat. You go quiet, spend time outdoors and avoid conversations until you have processed. If ignored, withdrawal can become isolation.",group:"You are the adaptable one who knows a little of everything and shifts to what is needed, and you bring perspective when others are stuck in the moment.",w:["Ranger","Cleric"],c:["Fighter","Warlock"],grow:"Say what you need out loud. Your quiet wisdom helps people most when you actually share it."},
+"Fighter":{core:"You are the dependable professional. You get good at things through practice and persistence rather than flashes of inspiration, and you take pride in doing the job right. You are practical, level-headed and not easily rattled. Your confidence comes from competence you built yourself.",str:["Discipline and consistency","Practical, tactical thinking under pressure","Reliability that people build plans around"],blind:["You can get stuck in what has always worked","You may undervalue emotions, yours and others'","You carry things alone rather than ask for help"],rel:"You show love through reliability: you turn up, do what you said and fix the leaky tap. Saying how you feel does not come easily, so tell the people you love more often than feels necessary.",work:"You excel in roles that reward skill, structure and follow-through: operations, engineering, trades, sports, management. You like clear standards and competent colleagues.",stress:"You double down on routine and effort, working harder instead of differently. You may become terse and withdrawn.",group:"You are the backbone: versatile, dependable and ready for whatever the situation needs.",w:["Cleric","Wizard"],c:["Rogue","Sorcerer"],grow:"Stay curious about methods that are not yours. Skill plus flexibility is rare and powerful."},
+"Monk":{core:"You are calm, precise and self-contained. You value discipline, self-mastery and inner balance, and you improve yourself quietly and constantly. Others see composure; inside, you hold yourself to very high standards.",str:["Exceptional focus and self-control","Balance between mind and body","Quiet confidence that does not need an audience"],blind:["Perfectionism that turns into harsh self-criticism","Detachment that can read as cold","Rigid routines when life gets messy"],rel:"You are loyal, thoughtful and steady, but you can seem reserved. You show love through attention and consistency more than words. Letting others see you struggle is your biggest step.",work:"You thrive in independent, craft-oriented work with room for mastery: research, medicine, design, athletics, engineering, writing. You dislike chaos and shallow busywork.",stress:"You tighten up: more routine, more control, less talking. Burnout hides behind high functioning.",group:"You are the precise striker and the calm center. You handle the tough, specific job and rarely complain.",w:["Wizard","Ranger"],c:["Barbarian","Bard"],grow:"Allow imperfection. Mastery includes accepting that some days the form breaks."},
+"Paladin":{core:"You are driven by conviction. You have a clear idea of who you want to be and hold yourself to it, even when it costs you. People look to you for strength and moral direction, and you rise to meet that. You combine physical courage with a heart that wants to protect and inspire.",str:["Integrity: your word means something","Courage to stand up for others","Natural, inspiring leadership"],blind:["Rigidity: you can see things as black and white","Very high expectations of yourself and others","Guilt when you fall short of your own standards"],rel:"You are loyal, protective and committed. You love by showing up and keeping promises. Remember that people you love will sometimes be wrong, and you can forgive without lowering your standards.",work:"Leadership, advocacy, law, healthcare, public service and mission-driven teams suit you. You need to believe in what you do, and unethical environments are corrosive to you.",stress:"You become stern and self-sacrificing, taking on more than you can carry. When you break your own code, the guilt hits hard.",group:"You are the protector and standard-bearer: first to defend, and the one whose example sets the group's tone.",w:["Bard","Cleric"],c:["Rogue","Warlock"],grow:"Practice grace, especially toward yourself. Strength that can forgive is more powerful than strength that can only judge."},
+"Ranger":{core:"You are independent, observant and comfortable alone. You prefer to watch, learn the terrain and then act with precision. You trust your own competence and find crowds and small talk tiring, but you have quiet loyalty to the few you let in.",str:["Sharp observation and situational awareness","Self-reliance and resourcefulness","Calm focus under uncertainty"],blind:["You can keep people at arm's length","You do things yourself rather than trust others","Restlessness with settled routines"],rel:"You form bonds slowly and deeply. Presence and shared adventure matter more than constant conversation. Tell people what you are thinking; they cannot track your trail.",work:"You do well in roles with autonomy and variety: field work, research, logistics, investigation, outdoor or travel-heavy jobs. Micromanagement and office politics make you want to leave.",stress:"You disappear into solitude and self-reliance, solving alone what could be shared.",group:"You are the scout and long-range problem solver: you see trouble early and find the path others miss.",w:["Druid","Fighter"],c:["Bard","Paladin"],grow:"Let people into the plan. The trail goes faster with company."},
+"Rogue":{core:"You are quick-witted, resourceful and allergic to being boxed in. You read situations fast, notice what others miss and enjoy finding the clever route. You question rules that do not make sense, and your charm is as useful to you as your wits.",str:["Adaptable, fast-thinking problem solver","Social intelligence, charm included","Comfortable with risk and ambiguity"],blind:["You can bend the truth, or the rules, once too often","Commitment can feel like a trap","You may keep your real thoughts to yourself"],rel:"You are playful, perceptive and exciting company. Trust takes time for you to give, and consistency takes effort. Partners who give you room and honesty keep you.",work:"You do well in dynamic work with autonomy: startups, sales, investigation, creative problem-solving, negotiation. Rigid hierarchies and endless process frustrate you.",stress:"You deflect with jokes, charm and vanishing acts. Avoiding the problem often makes it larger.",group:"You are the specialist and wild card: the one who gets in, gets the information and gets out.",w:["Bard","Ranger"],c:["Paladin","Monk"],grow:"Pick one thing and be reliably there. Reliability is rare enough to be your most underrated advantage."},
+"Sorcerer":{core:"You run on instinct and feeling. Your talents feel innate, as if part of you rather than something learned, and you lead with presence and emotion. Others find you magnetic and a little unpredictable. You are most powerful when you trust yourself and most shaky when you doubt yourself.",str:["Natural charisma and intuition","Bold, spontaneous creativity","Emotional intensity that makes you memorable"],blind:["Moods can swing, and so can performance","You skip preparation because things usually work out","Fear of being too much, or not enough"],rel:"You feel deeply and express it. Your relationships are intense and sincere. You do best with partners who can ride out your waves without dismissing them.",work:"You thrive where instinct and personality are assets: performance, entrepreneurship, leadership, creative direction. Strict procedures and slow, methodical work drain you.",stress:"Your emotions spike and your control slips. Power surges, then self-doubt follows.",group:"You are the high-impact specialist: when you are in flow, you change the whole situation.",w:["Bard","Fighter"],c:["Wizard","Monk"],grow:"Build one small routine. A little structure gives your gift something solid to stand on."},
+"Warlock":{core:"You are ambitious, intense and willing to make bold bargains for what you want. You think in terms of leverage and cost, and you are comfortable with secrecy, ambiguity and a few shadows. You feel you have something to prove or someone to answer to, and it keeps you moving.",str:["Drive and willingness to pay a price for goals","Strategic, charismatic influence","Comfort with ambiguity and risk"],blind:["Ends can start justifying means","You may keep emotional distance as a defense","Ambition can crowd out rest, trust and joy"],rel:"You are intense, loyal to those who earn it and selective about who sees you. You do best with partners who can tolerate your private side without giving up their own boundaries.",work:"You excel in high-stakes, ambitious environments: entrepreneurship, finance, politics, strategy, creative industries. You need real stakes and room to pursue your own agenda.",stress:"You double down on control and secrecy, calculating your way through emotions instead of feeling them.",group:"You are the high-risk, high-reward specialist. You bring powerful options and unusual connections, and the group needs to know your goals.",w:["Sorcerer","Rogue"],c:["Cleric","Paladin"],grow:"Ask what you are really paying for. Ambition that includes people lasts longer than ambition that uses them."},
+"Artificer":{core:"You are a builder at heart. You see the world as a set of systems that can be understood, tinkered with and improved, and you are happiest with something half-built in front of you. You are practical, inventive and quietly proud of things that work.",str:["Inventive problem-solving with a practical streak","Curiosity that turns into real, usable results","Patience for iteration and debugging"],blind:["You may prefer projects to people","Perfectionism keeps things in the workshop too long","Impatience with those who do not see the elegant fix"],rel:"You show love by making and fixing things: a custom gift, a solved problem, a quiet improvement. Practice saying the feeling out loud too, since not everyone can read your blueprints.",work:"You thrive in engineering, product, design, research, craft and any role where you make something new. You need freedom to experiment and you dislike pure bureaucracy.",stress:"You bury yourself in a project and avoid the real issue. You may try to fix a person like a machine.",group:"You are the gadget-maker and problem solver, the one with the unexpected tool for the situation.",w:["Wizard","Fighter"],c:["Barbarian","Shaman"],grow:"Show your work in progress to others earlier. Feedback is just another kind of testing."},
+"Necromancer":{core:"You look straight at what others avoid. Death, failure, fear, the uncomfortable truth: you study it, understand it and are rarely shaken by it. You are analytical, self-possessed and quietly intense, with a dry humor that people either love or find unsettling.",str:["Unflinching clarity about hard truths","Emotional composure in grim situations","Deep, patient research and strategic thinking"],blind:["You can seem cold or detached","You may trade empathy for efficiency","You tend to isolate in your own dark corners"],rel:"You are intensely loyal to the very few you trust, and you show it by being present when things are at their worst. You do best with partners who are not scared by your depth and who nudge you toward lightness.",work:"You thrive in research, forensics, medicine, risk analysis, strategy and writing, anywhere a steady mind that can face hard truths is valuable. You dislike forced positivity and small talk.",stress:"You go cold and analytical, shutting feelings out. You can slide into cynicism if you do not talk to someone.",group:"You are the grim specialist who takes the jobs nobody else will, and who stays calm when everyone else is panicking.",w:["Wizard","Warlock"],c:["Cleric","Paladin"],grow:"Let some light in on purpose. Meaning is easier to find when you share the dark with someone."},
+"Shaman":{core:"You feel things others do not notice. You are soulful, intuitive and deeply attuned to atmosphere, symbols and the unseen. You follow feeling over formula, carry a sense of old wisdom and move between the practical and the mystical with ease.",str:["Profound intuition and emotional depth","Resilience that comes from inner conviction","Ability to help others through hard transitions"],blind:["You may trust a feeling over evidence","You can be hard to pin down or explain","Overwhelm from absorbing other people's energy"],rel:"You love deeply and with intensity, and people often feel truly seen by you. You need partners who respect your inner world and do not ask you to explain it away.",work:"You fit healing, counseling, ritual, arts, spiritual or community roles. You need meaning in your work and struggle with purely transactional jobs.",stress:"You absorb the mood around you and sink into it. You retreat to symbolic or solitary things and may avoid practical decisions.",group:"You are the spirit of the group: a guide through hard moments, and the one who senses a problem before anyone says it.",w:["Druid","Bard"],c:["Fighter","Wizard"],grow:"Ground your visions with a practical routine. Rest, food and plain conversation keep the gift clear."},
+"Duelist":{core:"You are bold, stylish and at your best when there is a worthy challenge. Your confidence is backed by real skill, and you turn every contest, competition or conversation into something people remember. You love being good at things in public.",str:["Confidence and charisma under pressure","Quick, graceful reflexes and wit","A competitive drive that raises standards"],blind:["Pride can make you reluctant to back down","You may need an audience to give your best","Rivalries can become personal"],rel:"You are exciting, generous with attention and hard to forget. You can struggle with quiet, unglamorous moments. Partners who admire you and also tell you the truth hold you steady.",work:"You excel in competitive and public-facing roles: sales, law, sports, performance, entrepreneurship, leadership. You need challenge and recognition, and you drift when work is routine.",stress:"You double down on bravado and performance, and may pick fights you do not need.",group:"You are the charismatic skirmisher who takes on the rival, draws the attention and makes the group look good.",w:["Bard","Rogue"],c:["Wizard","Necromancer"],grow:"Practice losing gracefully and celebrate other people's wins. A great duelist is remembered for how they bow."},
+"Wizard":{core:"You are curious, analytical and driven to understand. You prepare, research and build mental models before you act, and you find real pleasure in a clean explanation. Your confidence comes from knowing things. You can be absorbed in your own head, but when you act, you act with a plan.",str:["Analytical depth and preparation","A love of learning that never stops","Strategic thinking and pattern recognition"],blind:["Overthinking and analysis paralysis","Impatience with emotional or illogical reactions","You may neglect practical or social basics"],rel:"You are thoughtful and loyal, and you show care through help, ideas and attention to detail. Expressing feelings is a learned skill for you; naming them out loud helps people feel close.",work:"You thrive in research, engineering, strategy, writing, analysis and teaching, anywhere deep thinking is valued. Constant interruptions and shallow tasks drain you.",stress:"You retreat into your head and over-research, trying to solve feelings like problems.",group:"You are the planner and problem solver: the one who knows the lore and has a spell prepared for the situation.",w:["Fighter","Monk"],c:["Barbarian","Sorcerer"],grow:"Ship the imperfect plan. Action teaches you things no book will."}
+};
+const $=id=>document.getElementById(id);
+const show=id=>["intro","quiz","result"].forEach(x=>$(x).hidden=x!==id);
+const COL={Barbarian:"#f2542d",Duelist:"#e63950",Sorcerer:"#f0439a",Bard:"#e879c6",Warlock:"#b43bf0",Rogue:"#7c5cff",Paladin:"#3b6cf6",Wizard:"#22a7e8",Shaman:"#17b6c8",Druid:"#1fa97a",Ranger:"#6bb02c",Necromancer:"#a3b11f",Cleric:"#f0b429",Monk:"#f28c28",Artificer:"#b9814a",Fighter:"#7f93ad"};
+const AX=["Ranger","Sorcerer","Bard","Paladin"];
+const EMB={
+Barbarian:'<path d="M18 54 42 10"/><path d="M42 10c10 2 15 10 13 20-9-1-15-7-13-20z"/><path d="M30 32l9 4"/>',
+Bard:'<circle cx="26" cy="42" r="12"/><path d="M34 33 52 12M47 8l9 9M21 38v8"/>',
+Cleric:'<circle cx="32" cy="32" r="10"/><path d="M32 5v10M32 49v10M5 32h10M49 32h10M13 13l7 7M44 44l7 7M51 13l-7 7M20 44l-7 7"/>',
+Druid:'<path d="M12 52C12 27 29 11 54 11c0 25-15 42-42 41z"/><path d="M12 52 40 24M30 34h10M24 42h8"/>',
+Fighter:'<path d="M32 5v38M23 43h18M32 43v14M26 57h12"/><path d="M28 10l4-5 4 5"/>',
+Monk:'<circle cx="32" cy="32" r="23"/><path d="M32 9c-13 8-13 21 0 23s13 14 0 23"/><circle cx="32" cy="20" r="2.5"/><circle cx="32" cy="44" r="2.5"/>',
+Paladin:'<path d="M32 5 53 13v19c0 14-10 22-21 27C21 54 11 46 11 32V13z"/><path d="M32 17v28M21 28h22"/>',
+Ranger:'<path d="M14 7c24 7 24 43 0 50"/><path d="M14 7v50M8 32h44M44 25l8 7-8 7"/>',
+Rogue:'<path d="M32 4l8 28H24z"/><path d="M20 32h24M32 32v18M27 56h10M32 50v6"/>',
+Sorcerer:'<path d="M32 5C37 19 51 25 47 41 45 51 39 59 32 59S19 51 17 41C15 31 23 29 24 19 28 24 31 20 32 5z"/><path d="M32 36c3 4 5 7 3 11-2 3-6 3-7 0-1-3 2-6 4-11z"/>',
+Warlock:'<path d="M3 32C14 15 50 15 61 32 50 49 14 49 3 32z"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="2.5"/>',
+Wizard:'<path d="M32 4 47 50H17z"/><path d="M9 52h46M25 36c4 3 10 3 14 0M30 22l2-4 2 4"/>',
+Artificer:'<circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="8"/><path d="M32 5v8M32 51v8M5 32h8M51 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"/>',
+Necromancer:'<path d="M13 30C13 16 21 7 32 7s19 9 19 23c0 6-3 10-7 12v10H20V42c-4-2-7-6-7-12z"/><circle cx="24" cy="30" r="4.5"/><circle cx="40" cy="30" r="4.5"/><path d="M28 52v-7M36 52v-7M32 38l-2 4h4z"/>',
+Shaman:'<ellipse cx="32" cy="22" rx="21" ry="8"/><path d="M11 22v20c0 5 9 9 21 9s21-4 21-9V22M20 29l-4 18M32 31v21M44 29l4 18M32 4v6"/>',
+Duelist:'<path d="M12 52 50 14M52 52 14 14"/><path d="M36 16l12 12M28 16 16 28"/><circle cx="10" cy="54" r="2.5"/><circle cx="54" cy="54" r="2.5"/>'
+};
+const emb=n=>CL.find(c=>c[1]===n)[0];
+const setTheme=n=>document.documentElement.style.setProperty("--glow",COL[n]);
+$("roster").innerHTML=CL.map(c=>'<div class="rt" style="--c:'+COL[c[1]]+'">'+emb(c[1])+'<span>'+c[1]+'</span><small>'+Object.keys(TYPES).find(k=>TYPES[k]===c[1])+'</small></div>').join("");
+setTheme("Wizard");
+let LAST=null,CARD=null;
+const KEY="fantasy-class-quiz-v1";
+const store={set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}};
+function say(m){["status","mstatus"].forEach(id=>$(id).textContent=m);clearTimeout(say.t);say.t=setTimeout(()=>["status","mstatus"].forEach(id=>$(id).textContent=""),5000)}
+function shareText(){const c=LAST.c;return "I got "+c[0]+" "+c[1]+" ("+c[2]+") in the Fantasy Class personality test. Which class are you?"}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}
+}
+async function doShare(){
+  if(!LAST)return;
+  const text=shareText(),url=location.href.indexOf("http")===0?location.href:"";
+  try{const cv=await drawCard();const b=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([b],"my-fantasy-class.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:url?text+" "+url:text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  if(navigator.share){try{await navigator.share(url?{title:"Which fantasy class are you?",text,url}:{title:"Which fantasy class are you?",text});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const full=(text+" "+url).trim();
+  say((await copyText(full))?"Copied to clipboard. Paste it anywhere to share.":"Could not copy automatically. Please copy this: "+full);
+}
+async function drawCard(){
+  try{await document.fonts.load('900 64px "Cinzel Decorative"');await document.fonts.load('700 28px "Cinzel"');await document.fonts.load('600 30px "Crimson Pro"')}catch(e){}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  const c=LAST.c,col=LAST.glow,ax=LAST.ax,code=LAST.code,nb=LAST.nb;
+  let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#1a2040");bg.addColorStop(1,"#060816");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  let rg=g.createRadialGradient(W/2,380,20,W/2,380,560);rg.addColorStop(0,col+"99");rg.addColorStop(1,col+"00");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=0;k<90;k++){g.globalAlpha=.25+rnd()*.6;g.fillStyle="#fff";g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*1.8+.4,0,6.3);g.fill()}g.globalAlpha=1;
+  g.strokeStyle="#d9a441";g.lineWidth=6;g.strokeRect(30,30,W-60,H-60);g.strokeStyle="#7a5a22";g.lineWidth=2;g.strokeRect(52,52,W-104,H-104);
+  let cg=g.createRadialGradient(W/2,380,10,W/2,380,170);cg.addColorStop(0,col+"aa");cg.addColorStop(1,"#0a0d22");
+  g.beginPath();g.arc(W/2,380,170,0,6.3);g.fillStyle=cg;g.fill();g.strokeStyle="#d9a441";g.lineWidth=8;g.stroke();
+  g.beginPath();g.arc(W/2,380,156,0,6.3);g.strokeStyle="#7a5a22";g.lineWidth=2;g.stroke();
+  g.textAlign="center";g.textBaseline="middle";g.font='190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillStyle="#fff";g.fillText(c[0],W/2,392);
+  g.font='700 28px "Cinzel",serif';g.fillStyle="#ffe2a0";g.fillText("Your class is",W/2,610);
+  let fs=100;do{g.font='900 '+fs+'px "Cinzel Decorative",serif';fs-=4}while(g.measureText(c[1]).width>W-160&&fs>40);
+  let gg=g.createLinearGradient(0,640,0,740);gg.addColorStop(0,"#fff2bd");gg.addColorStop(.55,"#e0a93b");gg.addColorStop(1,"#9b5f17");g.fillStyle=gg;g.fillText(c[1],W/2,690);
+  g.font='italic 600 38px "Crimson Pro",Georgia,serif';g.fillStyle="#efe3c6";g.fillText(c[2],W/2,765);
+  g.font='700 26px "Cinzel",serif';g.fillStyle=col;g.fillText(c[4],W/2,818);
+  g.textAlign="center";g.font='900 54px "Cinzel Decorative",serif';g.fillStyle="#ffe2a0";g.fillText(code.split("").join("  "),W/2,880);
+  ax.forEach((x,k)=>{const yy=960+k*72;g.textAlign="left";g.font='700 26px "Cinzel",serif';g.fillStyle=x.s>=0?"#ffe2a0":"#8d856f";g.fillText(x.l,90,yy+8);g.textAlign="right";g.fillStyle=x.s<0?"#ffe2a0":"#8d856f";g.fillText(x.r,990,yy+8);
+    const lg=g.createLinearGradient(320,0,760,0);lg.addColorStop(0,"#5bb4d6");lg.addColorStop(1,"#f2a93b");g.fillStyle=lg;g.fillRect(320,yy-6,440,12);
+    g.beginPath();g.arc(320+(1-x.s)/2*440,yy,13,0,6.3);g.fillStyle="#fff";g.fill();g.lineWidth=5;g.strokeStyle=col;g.stroke();
+    g.textAlign="center";g.font='600 22px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText(x.pct+"% "+x.win,W/2,yy+36)});
+  g.textAlign="center";g.font='600 28px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText("Neighboring classes: "+nb.map(n=>n.c[1]).join(", "),W/2,1235);
+  g.font='700 32px "Cinzel",serif';g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",W/2,1285);
+  return cv;
+}
+async function saveImage(){
+  if(!LAST)return;
+  CARD=await drawCard();$("mimg").src=CARD.toDataURL("image/png");$("modal").hidden=false;$("mclose").focus();
+}
+async function shareImage(){
+  try{
+    const b=await new Promise(r=>CARD.toBlob(r,"image/png"));
+    const f=new File([b],"my-fantasy-class.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText()});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  doShare();
+}
+function refreshSaved(){
+  const s=store.get();
+  const ok=s&&Array.isArray(s.order)&&s.order.length===QS.length&&Array.isArray(s.ans)&&s.ans.length===QS.length&&s.ans.every(v=>v>=-2&&v<=2)&&CL.some(c=>c[1]===s.cls);
+  $("saved").hidden=!ok;
+  if(ok)$("resume").textContent="View my last result: "+emb(s.cls)+" "+s.cls;
+}
+const FEM='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
+const fT=(s,w)=>(w||700)+" "+s+'px "Cinzel",'+FEM+",serif";
+const fB=(s,st)=>(st?st+" ":"")+"600 "+s+'px "Crimson Pro",Georgia,'+FEM+",serif";
+function wrapT(g,t,mw){const out=[];let line="";for(const w of t.split(" ")){const tr=line?line+" "+w:w;if(g.measureText(tr).width>mw&&line){out.push(line);line=w}else line=tr}if(line)out.push(line);return out}
+function panel(g,x,y,w,h,col){g.fillStyle="#0d1128";g.fillRect(x,y,w,h);g.strokeStyle="#7a5a22";g.lineWidth=2;g.strokeRect(x,y,w,h);g.fillStyle=col;g.fillRect(x,y,6,h)}
+function paintBg(g,W,H){
+  const col=LAST.glow,bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#1a2040");bg.addColorStop(1,"#060816");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const rg=g.createRadialGradient(W/2,300,20,W/2,300,620);rg.addColorStop(0,col+"88");rg.addColorStop(1,col+"00");g.fillStyle=rg;g.fillRect(0,0,W,Math.min(H,1000));
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=0;k<Math.round(H/14);k++){g.globalAlpha=.25+rnd()*.6;g.fillStyle="#fff";g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*1.8+.4,0,6.3);g.fill()}g.globalAlpha=1;
+  g.strokeStyle="#d9a441";g.lineWidth=6;g.strokeRect(30,30,W-60,H-60);g.strokeStyle="#7a5a22";g.lineWidth=2;g.strokeRect(52,52,W-104,H-104);
+}
+function buildBlocks(g){
+  const {c,glow,code,ax,nb}=LAST,D=DETAIL[c[1]],CW=940,X=70,bl=[],you=$("r-you").textContent;
+  const hdr=(g,y,t)=>{g.textAlign="left";g.font=fT(30);g.fillStyle="#d9a441";g.fillText(t,X,y+40);g.strokeStyle="#7a5a22";g.lineWidth=2;g.beginPath();g.moveTo(X,y+56);g.lineTo(X+CW,y+56);g.stroke()};
+  g.font=fB(30);const dl=wrapT(g,c[3],CW),yl=wrapT(g,you,CW);
+  bl.push({h:684+(dl.length+yl.length)*42,draw(g,y){
+    g.textAlign="center";g.textBaseline="alphabetic";g.font=fT(26);g.fillStyle="#ffe2a0";g.fillText("Your class is",540,y+36);
+    const cy=y+210,cg=g.createRadialGradient(540,cy,10,540,cy,150);cg.addColorStop(0,glow+"aa");cg.addColorStop(1,"#0a0d22");
+    g.beginPath();g.arc(540,cy,150,0,6.3);g.fillStyle=cg;g.fill();g.strokeStyle="#d9a441";g.lineWidth=7;g.stroke();
+    g.beginPath();g.arc(540,cy,137,0,6.3);g.strokeStyle="#7a5a22";g.lineWidth=2;g.stroke();
+    g.textBaseline="middle";g.font="170px "+FEM+",sans-serif";g.fillStyle="#fff";g.fillText(c[0],540,cy+10);g.textBaseline="alphabetic";
+    let fs=100;do{g.font="900 "+fs+'px "Cinzel Decorative",serif';fs-=4}while(g.measureText(c[1]).width>CW&&fs>40);
+    const gg=g.createLinearGradient(0,y+390,0,y+470);gg.addColorStop(0,"#fff2bd");gg.addColorStop(.55,"#e0a93b");gg.addColorStop(1,"#9b5f17");g.fillStyle=gg;g.fillText(c[1],540,y+450);
+    g.font=fB(38,"italic");g.fillStyle="#efe3c6";g.fillText(c[2],540,y+512);
+    g.font=fT(26);g.fillStyle=glow;g.fillText(c[4],540,y+562);
+    g.textAlign="left";g.font=fB(30);g.fillStyle="#efe3c6";
+    dl.forEach((l,i)=>g.fillText(l,X,y+630+i*42));
+    const y2=y+630+dl.length*42+24;yl.forEach((l,i)=>g.fillText(l,X,y2+i*42));
+  }});
+  const sec=(title,body,col)=>{g.font=fB(30);const ls=wrapT(g,body,CW-70),ph=82+ls.length*42;bl.push({h:ph+24,draw(g,y){panel(g,X,y,CW,ph,col);g.textAlign="left";g.font=fT(30);g.fillStyle="#d9a441";g.fillText(title,X+36,y+48);g.font=fB(30);g.fillStyle="#efe3c6";ls.forEach((l,i)=>g.fillText(l,X+36,y+98+i*42))}})};
+  const lst=(title,items,col)=>{g.font=fB(30);const ls=items.map(t=>wrapT(g,t,CW-110)),n=ls.reduce((s,l)=>s+l.length,0),ph=82+n*42+items.length*6;bl.push({h:ph+24,draw(g,y){panel(g,X,y,CW,ph,col);g.textAlign="left";g.font=fT(30);g.fillStyle="#d9a441";g.fillText(title,X+36,y+48);g.font=fB(30);g.fillStyle="#efe3c6";let yy=y+98;ls.forEach(l=>{g.fillText("•",X+36,yy);l.forEach((t,i)=>g.fillText(t,X+70,yy+i*42));yy+=l.length*42+6})}})};
+  sec("📜 Your core personality",D.core,glow);
+  lst("✅ Strengths",D.str,"#3fbf7a");lst("⚠️ Blind spots",D.blind,"#e7a335");
+  sec("💞 In relationships",D.rel,glow);sec("💼 At work and study",D.work,glow);sec("🌪️ Under stress",D.stress,glow);
+  sec("🛡️ In a group",D.group+" Works well with: "+D.w.join(", ")+". Can clash with: "+D.c.join(", ")+".",glow);
+  sec("🌱 How to grow",D.grow,"#d9a441");
+  const cols=["#f2542d","#7c5cff","#1fa97a","#22a7e8","#e8a317","#f0439a"];
+  bl.push({h:100+4*84+20,draw(g,y){hdr(g,y,"🧬 Your personality code: "+code);ax.forEach((x,k)=>{const yy=y+100+k*84;g.textAlign="left";g.font=fT(26);g.fillStyle=x.s>=0?"#ffe2a0":"#8d856f";g.fillText(x.l,X,yy+8);g.textAlign="right";g.fillStyle=x.s<0?"#ffe2a0":"#8d856f";g.fillText(x.r,X+CW,yy+8);const lg=g.createLinearGradient(X+220,0,X+720,0);lg.addColorStop(0,"#5bb4d6");lg.addColorStop(1,"#f2a93b");g.fillStyle=lg;g.fillRect(X+220,yy-6,500,12);g.beginPath();g.arc(X+220+(1-x.s)/2*500,yy,13,0,6.3);g.fillStyle="#fff";g.fill();g.lineWidth=5;g.strokeStyle=glow;g.stroke();g.textAlign="center";g.font=fB(22);g.fillStyle="#b0a68a";g.fillText(x.pct+"% "+x.win,X+470,yy+40)})}});
+  bl.push({h:100+nb.length*92+20,draw(g,y){hdr(g,y,"🔀 Neighboring classes");nb.forEach((r,k)=>{const yy=y+100+k*92;g.textAlign="left";g.font=fT(28);g.fillStyle=COL[r.c[1]];g.fillText(r.c[0]+" "+r.c[1]+"  "+r.code,X,yy+10);g.font=fB(24);g.fillStyle="#b0a68a";g.fillText(r.txt,X,yy+50)})}});
+  bl.push({h:130,draw(g,y){g.textAlign="center";g.font=fT(34);g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",540,y+60);g.font=fB(26);g.fillStyle="#b0a68a";g.fillText("A for-fun personality test",540,y+100)}});
+  return bl;
+}
+async function renderResult(mode){
+  try{await document.fonts.load('900 64px "Cinzel Decorative"');await document.fonts.load('700 28px "Cinzel"');await document.fonts.load('600 30px "Crimson Pro"')}catch(e){}
+  const W=1080,mk=H=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;paintBg(cv.getContext("2d"),W,H);return cv};
+  const bl=buildBlocks(document.createElement("canvas").getContext("2d"));
+  if(mode==="tall"){const H=Math.max(1350,100+bl.reduce((s,b)=>s+b.h,0)+60),cv=mk(H),g=cv.getContext("2d");let y=100;bl.forEach(b=>{b.draw(g,y);y+=b.h});return [cv]}
+  const PH=Math.round(W*1.4142),pages=[];let cv=null,g=null,y=0;
+  bl.forEach(b=>{if(!cv||y+b.h>PH-80){cv=mk(PH);g=cv.getContext("2d");pages.push(cv);y=100}b.draw(g,y);y+=b.h});
+  return pages;
+}
+function makePDF(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+  const jpgs=pages.map(p=>{const bin=atob(p.toDataURL("image/jpeg",.92).split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u});
+  const obj=(id,body)=>{offs[id]=len;push(id+" 0 obj\n"+body+"\nendobj\n")};
+  const n=pages.length;
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pages.map((_,k)=>(3+3*k)+" 0 R").join(" ")+"] /Count "+n+" >>");
+  pages.forEach((p,k)=>{
+    const id=3+3*k,pw=595.28,ph=+(p.height*pw/p.width).toFixed(2),cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
+    obj(id,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 "+(id+2)+" 0 R >> >> /Contents "+(id+1)+" 0 R >>");
+    obj(id+1,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+    offs[id+2]=len;
+    push((id+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+p.width+" /Height "+p.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpgs[k].length+" >>\nstream\n");
+    push(jpgs[k]);push("\nendstream\nendobj\n");
+  });
+  const total=3+3*n,xo=len;let x="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  push(x+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function getDl(){try{return window.claude?await window.claude.use("downloads"):null}catch(e){return null}}
+async function saveFull(kind){
+  if(!LAST)return;
+  say("Preparing your full result...");
+  const dl=await getDl(),fname="my-fantasy-class-"+LAST.c[1].toLowerCase()+".";
+  try{
+    if(kind==="png"){
+      const cv=(await renderResult("tall"))[0];
+      if(dl){const b=await new Promise(r=>cv.toBlob(r,"image/png"));await dl.save({filename:fname+"png",data:b});say("Saved. Check your downloads.")}
+      else{CARD=cv;$("mimg").src=cv.toDataURL("image/png");$("modal").hidden=false;$("mclose").focus();say("")}
+    }else{
+      if(!dl){say("PDF saving is not available in this view. Please use Save as image instead.");return}
+      await dl.save({filename:fname+"pdf",data:makePDF(await renderResult("pages"))});say("Saved. Check your downloads.");
+    }
+  }catch(e){say(e&&e.code==="declined"?"Save cancelled.":"Could not save here. Try Save as image or another browser.")}
+}
+$("saveimg").onclick=()=>saveFull("png");$("savepdf").onclick=()=>saveFull("pdf");$("share").onclick=doShare;$("mshare").onclick=shareImage;
+$("mclose").onclick=()=>{$("modal").hidden=true};
+$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").hidden=true});
+$("resume").onclick=()=>{const s=store.get();if(!s)return;order=s.order;ans=s.ans;finish()};
+refreshSaved();
+const LBL=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+let order=[],i=0,ans=[];
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function render(){
+  const q=QS[order[i]];
+  $("count").textContent="Statement "+(i+1)+" of "+QS.length;
+  $("bar").style.width=(i/QS.length*100)+"%";
+  $("pg").setAttribute("aria-valuenow",i);
+  $("qtext").textContent=q[0];setTheme(AX[q[1]]);$("qemb").innerHTML=emb(AX[q[1]]);
+  $("back").disabled=i===0;
+  $("scale").innerHTML=[-2,-1,0,1,2].map((v,k)=>'<button class="lk'+(ans[i]===v?" on":"")+'" data-v="'+v+'" aria-label="'+LBL[k]+'"></button>').join("");
+  $("scale").querySelectorAll(".lk").forEach(b=>b.onclick=()=>pick(+b.dataset.v));
+}
+function pick(v){
+  ans[i]=v;
+  if(i<QS.length-1){i++;render()}else{store.set({order,ans});finish()}
+}
+document.addEventListener("keydown",e=>{
+  if($("quiz").hidden)return;
+  if(e.key>="1"&&e.key<="5")pick(+e.key-3);
+});
+function cos(a,b){let d=0,x=0,y=0;for(let k=0;k<a.length;k++){d+=a[k]*b[k];x+=a[k]*a[k];y+=b[k]*b[k]}return d/(Math.sqrt(x*y)||1)}
+function finish(){
+  const sum=[0,0,0,0],cnt=[0,0,0,0],tb=[1,1,1,1];
+  ans.forEach((v,k)=>{const q=QS[order[k]];sum[q[1]]+=v*q[2];cnt[q[1]]+=2;if(v)tb[q[1]]=v*q[2]});
+  const ax=AXD.map((d,k)=>{const sc=sum[k]/cnt[k],f=sc===0?tb[k]>0:sc>0;return {l:d[0],r:d[1],s:sc,code:f?d[2]:d[3],win:f?d[0]:d[1],lose:f?d[1]:d[0],pct:Math.round(50+Math.abs(sc)*50),ph:AXP[k][f?0:1]}});
+  const code=ax.map(x=>x.code).join("");
+  const c=CL.find(x=>x[1]===TYPES[code]);
+  const nb=ax.map((x,k)=>({k,w:Math.abs(x.s)})).sort((p,q)=>p.w-q.w).slice(0,3).map(({k})=>{
+    const cc=code.split("");cc[k]=ax[k].code===AXD[k][2]?AXD[k][3]:AXD[k][2];
+    const nc=CL.find(y=>y[1]===TYPES[cc.join("")]);
+    return {c:nc,code:cc.join(""),txt:"One dial away: "+ax[k].lose+" instead of "+ax[k].win+" (you scored "+ax[k].pct+"% "+ax[k].win+")"};
+  });
+  LAST={c,glow:COL[c[1]],code,ax,nb};
+  const sv=store.get();if(sv){sv.cls=c[1];store.set(sv)}$("status").textContent=sv?"✔ Result saved on this device.":"";
+  $("r-icon").innerHTML=emb(c[1]);setTheme(c[1]);$("r-name").textContent=c[1];
+  $("r-role").textContent=c[4];$("r-code").textContent="Type "+code;
+  $("r-tag").textContent=c[2];$("r-desc").textContent=c[3];
+  $("r-you").textContent="Your personality code is "+code+": "+ax.map(x=>x.win+" ("+x.pct+"%)").join(", ")+". In short, "+ax.map(x=>x.ph).join("; ")+".";
+  const D=DETAIL[c[1]],li=x=>"<li>"+x+"</li>";
+  $("r-core").textContent=D.core;$("r-str").innerHTML=D.str.map(li).join("");$("r-blind").innerHTML=D.blind.map(li).join("");
+  $("r-rel").textContent=D.rel;$("r-work").textContent=D.work;$("r-stress").textContent=D.stress;
+  $("r-group").textContent=D.group+" Works well with: "+D.w.join(", ")+". Can clash with: "+D.c.join(", ")+".";
+  $("r-grow").textContent=D.grow;
+  $("r-axes").innerHTML=ax.map(x=>'<div class="axis"><span class="'+(x.s>=0?"w":"")+'">'+x.l+'</span><div class="b"><i style="left:'+((1-x.s)/2*100)+'%"></i></div><span class="'+(x.s<0?"w":"")+'">'+x.r+'</span></div><div class="axnote">'+x.pct+'% '+x.win+'</div>').join("");
+  $("r-match").innerHTML=nb.map(n=>'<div class="nb" style="--c:'+COL[n.c[1]]+'"><b>'+n.c[0]+" "+n.c[1]+' <small>'+n.code+'</small></b><span>'+n.txt+'</span></div>').join("");
+  show("result");
+  window.scrollTo(0,0);
+}
+$("start").onclick=()=>{order=shuffle(QS.map((_,k)=>k));i=0;ans=[];show("quiz");render()};
+$("back").onclick=()=>{if(i>0){i--;render()}};
+$("again").onclick=()=>{setTheme("Wizard");refreshSaved();show("intro");window.scrollTo(0,0)};
+</script>
+</body>
+</html>
