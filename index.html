@@ -209,6 +209,10 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
 .nb span{color:var(--muted);font-size:.95rem}
 .rt small{font-family:var(--font-title);font-size:.55rem;color:var(--muted);letter-spacing:.08em}
 </style>
+<style id="toast-css">
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;padding:10px 18px;background:#12162e;color:var(--gold2);border:1px solid var(--gold);border-radius:4px;font-family:var(--font-title);font-size:.85rem;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
 </head>
 <body>
 <main>
@@ -261,7 +265,7 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
     <p class="note" id="status" aria-live="polite" style="text-align:center"></p>
   </section>
 </main>
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Your result card"><div class="mbox"><img id="mimg" alt="Your class result card"><p class="note" style="text-align:center">Press and hold the image (or right-click it) to save it to your device.</p><div class="actions" style="margin-top:12px"><button class="btn" id="mshare">📤 Share</button><button class="btn alt" id="mclose">Close</button></div><p class="note" id="mstatus" aria-live="polite" style="text-align:center"></p></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Your result card"><div class="mbox"><img id="mimg" alt="Your class result card"><p class="note" style="text-align:center">Press and hold the image (or right-click it) to save it to your device.</p><div class="actions" style="margin-top:12px"><button class="btn" id="mdl">⬇ Download</button><button class="btn" id="mshare">📤 Share</button><button class="btn alt" id="mclose">Close</button></div><p class="note" id="mstatus" aria-live="polite" style="text-align:center"></p></div></div>
 
 <script>
 const AB=["STR","DEX","CON","INT","WIS","CHA"];
@@ -392,19 +396,21 @@ setTheme("Wizard");
 let LAST=null,CARD=null;
 const KEY="fantasy-class-quiz-v1";
 const store={set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}};
-function say(m){["status","mstatus"].forEach(id=>$(id).textContent=m);clearTimeout(say.t);say.t=setTimeout(()=>["status","mstatus"].forEach(id=>$(id).textContent=""),5000)}
+function say(m){["status","mstatus"].forEach(id=>$(id).textContent=m);let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.className=m?"show":"";clearTimeout(say.t);say.t=setTimeout(()=>{["status","mstatus"].forEach(id=>$(id).textContent="");t.className=""},5000)}
 function shareText(){const c=LAST.c;return "I got "+c[0]+" "+c[1]+" ("+c[2]+") in the Fantasy Class personality test. Which class are you?"}
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}
 }
-async function doShare(){
+let SHAREFILE=null,CARDBLOB=null;
+async function prepShare(){SHAREFILE=null;try{const cv=await drawCard();const b=await new Promise(r=>cv.toBlob(r,"image/png"));SHAREFILE=new File([b],"my-fantasy-class.png",{type:"image/png"})}catch(e){}}
+function copyFallback(full){copyText(full).then(ok=>say(ok?"Copied to clipboard. Paste it anywhere to share.":"Could not copy automatically. Please copy this: "+full))}
+function doShare(){
   if(!LAST)return;
-  const text=shareText(),url=location.href.indexOf("http")===0?location.href:"";
-  try{const cv=await drawCard();const b=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([b],"my-fantasy-class.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:url?text+" "+url:text});return}}catch(e){if(e&&e.name==="AbortError")return}
-  if(navigator.share){try{await navigator.share(url?{title:"Which fantasy class are you?",text,url}:{title:"Which fantasy class are you?",text});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const full=(text+" "+url).trim();
-  say((await copyText(full))?"Copied to clipboard. Paste it anywhere to share.":"Could not copy automatically. Please copy this: "+full);
+  const text=shareText(),url=location.href.indexOf("http")===0?location.href:"",full=(text+" "+url).trim();
+  const textShare=()=>{if(navigator.share){navigator.share(url?{title:"Which fantasy class are you?",text,url}:{title:"Which fantasy class are you?",text}).catch(e=>{if(!e||e.name!=="AbortError")copyFallback(full)})}else copyFallback(full)};
+  if(SHAREFILE&&navigator.canShare&&navigator.canShare({files:[SHAREFILE]})){navigator.share({files:[SHAREFILE],text:full}).catch(e=>{if(e&&e.name==="AbortError")return;textShare()});return}
+  textShare();
 }
 async function drawCard(){
   try{await document.fonts.load('900 64px "Cinzel Decorative"');await document.fonts.load('700 28px "Cinzel"');await document.fonts.load('600 30px "Crimson Pro"')}catch(e){}
@@ -526,22 +532,25 @@ function makePDF(pages){
   return new Blob(parts,{type:"application/pdf"});
 }
 async function getDl(){try{return window.claude?await window.claude.use("downloads"):null}catch(e){return null}}
+function saveBlob(blob,name){const u=URL.createObjectURL(blob);if(!("download" in document.createElement("a"))){window.open(u,"_blank");return}const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
 async function saveFull(kind){
   if(!LAST)return;
   say("Preparing your full result...");
   const dl=await getDl(),fname="my-fantasy-class-"+LAST.c[1].toLowerCase()+".";
   try{
     if(kind==="png"){
-      const cv=(await renderResult("tall"))[0];
-      if(dl){const b=await new Promise(r=>cv.toBlob(r,"image/png"));await dl.save({filename:fname+"png",data:b});say("Saved. Check your downloads.")}
-      else{CARD=cv;$("mimg").src=cv.toDataURL("image/png");$("modal").hidden=false;$("mclose").focus();say("")}
+      const cv=(await renderResult("tall"))[0];CARD=cv;
+      CARDBLOB=await new Promise(r=>cv.toBlob(r,"image/png"));
+      if(dl){await dl.save({filename:fname+"png",data:CARDBLOB});say("Saved. Check your downloads.")}
+      else{$("mimg").src=cv.toDataURL("image/png");$("modal").hidden=false;$("mclose").focus();say("")}
     }else{
-      if(!dl){say("PDF saving is not available in this view. Please use Save as image instead.");return}
-      await dl.save({filename:fname+"pdf",data:makePDF(await renderResult("pages"))});say("Saved. Check your downloads.");
+      const blob=makePDF(await renderResult("pages"));
+      if(dl)await dl.save({filename:fname+"pdf",data:blob});else saveBlob(blob,fname+"pdf");
+      say("Saved. Check your downloads.");
     }
   }catch(e){say(e&&e.code==="declined"?"Save cancelled.":"Could not save here. Try Save as image or another browser.")}
 }
-$("saveimg").onclick=()=>saveFull("png");$("savepdf").onclick=()=>saveFull("pdf");$("share").onclick=doShare;$("mshare").onclick=shareImage;
+$("saveimg").onclick=()=>saveFull("png");$("savepdf").onclick=()=>saveFull("pdf");$("share").onclick=doShare;$("mshare").onclick=shareImage;$("mdl").onclick=()=>{if(CARDBLOB)saveBlob(CARDBLOB,"my-fantasy-class-"+LAST.c[1].toLowerCase()+".png")};
 $("mclose").onclick=()=>{$("modal").hidden=true};
 $("modal").onclick=e=>{if(e.target===$("modal"))$("modal").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").hidden=true});
@@ -580,7 +589,7 @@ function finish(){
     const nc=CL.find(y=>y[1]===TYPES[cc.join("")]);
     return {c:nc,code:cc.join(""),txt:"One dial away: "+ax[k].lose+" instead of "+ax[k].win+" (you scored "+ax[k].pct+"% "+ax[k].win+")"};
   });
-  LAST={c,glow:COL[c[1]],code,ax,nb};
+  LAST={c,glow:COL[c[1]],code,ax,nb};prepShare();
   const sv=store.get();if(sv){sv.cls=c[1];store.set(sv)}$("status").textContent=sv?"✔ Result saved on this device.":"";
   $("r-icon").innerHTML=emb(c[1]);setTheme(c[1]);$("r-name").textContent=c[1];
   $("r-role").textContent=c[4];$("r-code").textContent="Type "+code;
