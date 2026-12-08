@@ -261,7 +261,7 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
     <div id="r-match"></div>
 
     
-    <div class="actions"><button class="btn" id="saveimg">🖼️ Save as image</button><button class="btn" id="savepdf">📄 Save as PDF</button><button class="btn" id="share">📤 Share</button><button class="btn alt" id="again">↻ Take it again</button></div>
+    <div class="actions"><button class="btn" id="saveimg">🖼️ Save as image</button><button class="btn" id="savepdf">📄 Save as PDF</button><button class="btn" id="share">🔗 Share link</button><button class="btn alt" id="again">↻ Take it again</button></div>
     <p class="note" id="status" aria-live="polite" style="text-align:center"></p>
   </section>
 </main>
@@ -409,10 +409,8 @@ async function prepShare(){SHAREFILE=null;try{const cv=await drawCard();const b=
 function copyFallback(full){copyText(full).then(ok=>say(ok?"Copied to clipboard. Paste it anywhere to share.":"Could not copy automatically. Please copy this: "+full))}
 function doShare(){
   if(!LAST)return;
-  const text=shareText(),url=resultUrl(),full=(text+" "+url).trim();
-  const textShare=()=>{if(navigator.share){navigator.share(url?{title:"Which fantasy class are you?",text,url}:{title:"Which fantasy class are you?",text}).catch(e=>{if(!e||e.name!=="AbortError")copyFallback(full)})}else copyFallback(full)};
-  if(SHAREFILE&&navigator.canShare&&navigator.canShare({files:[SHAREFILE]})){navigator.share({files:[SHAREFILE],text:full}).catch(e=>{if(e&&e.name==="AbortError")return;textShare()});return}
-  textShare();
+  const u=resultUrl();
+  copyText(u).then(ok=>say(ok?"Result link copied. Paste it anywhere to share.":"Could not copy automatically. Please copy this link: "+u));
 }
 async function drawCard(){
   try{await document.fonts.load('900 64px "Cinzel Decorative"');await document.fonts.load('700 28px "Cinzel"');await document.fonts.load('600 30px "Crimson Pro"')}catch(e){}
@@ -594,7 +592,7 @@ function showResult(ax,own){
     const nc=CL.find(y=>y[1]===TYPES[cc.join("")]);
     return {c:nc,code:cc.join(""),txt:"One dial away: "+ax[k].lose+" instead of "+ax[k].win+" (you scored "+ax[k].pct+"% "+ax[k].win+")"};
   });
-  LAST={c,glow:COL[c[1]],code,ax,nb};prepShare();
+  LAST={c,glow:COL[c[1]],code,ax,nb};
   let msg="";
   if(own){const sv=store.get();if(sv){sv.cls=c[1];store.set(sv)}msg=sv?"✔ Result saved on this device.":"";try{history.replaceState(null,"","#"+resultUrl().split("#")[1])}catch(e){}}
   $("status").textContent=msg;
