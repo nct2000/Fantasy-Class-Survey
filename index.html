@@ -188,7 +188,7 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
 @media (max-width:820px){.top{grid-template-columns:1fr}}
 @media (max-width:560px){.sheet{grid-template-columns:1fr}.card{padding:30px 20px}}
 </style>
-<style id="share">
+<style id="share-css">
 .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
 .actions .btn{padding:14px 30px}.actions #again{margin:0}
 .btn.alt{background:linear-gradient(180deg,#2a3166,#161a3a);color:var(--gold2)}
@@ -237,7 +237,7 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
   </section>
 
   <section id="result" class="card res" hidden aria-live="polite">
-    <div class="top"><div class="lcol"><div class="eyebrow">Your class is</div>
+    <div class="top"><div class="lcol"><div class="eyebrow" id="r-eyebrow">Your class is</div>
     <div class="big" id="r-icon" aria-hidden="true"></div>
     <h2 id="r-name"></h2>
     <div><span class="kind" id="r-role"></span><span class="kind" id="r-code"></span></div>
@@ -265,7 +265,7 @@ h3{color:var(--gold);font-size:.98rem;letter-spacing:.05em;font-weight:700}
     <p class="note" id="status" aria-live="polite" style="text-align:center"></p>
   </section>
 </main>
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Your result card"><div class="mbox"><img id="mimg" alt="Your class result card"><p class="note" style="text-align:center">Press and hold the image (or right-click it) to save it to your device.</p><div class="actions" style="margin-top:12px"><button class="btn" id="mdl">⬇ Download</button><button class="btn" id="mshare">📤 Share</button><button class="btn alt" id="mclose">Close</button></div><p class="note" id="mstatus" aria-live="polite" style="text-align:center"></p></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Your result card"><div class="mbox"><img id="mimg" alt="Your class result card"><p class="note" style="text-align:center">Press and hold the image (or right-click it) to save it to your device.</p><div class="actions" style="margin-top:12px"><button class="btn" id="mdl">⬇ Download</button><button class="btn alt" id="mclose">Close</button></div><p class="note" id="mstatus" aria-live="polite" style="text-align:center"></p></div></div>
 
 <script>
 const AB=["STR","DEX","CON","INT","WIS","CHA"];
@@ -402,12 +402,14 @@ async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}
 }
+const SITE="https://nct2000.github.io/Fantasy-Class-Survey/",SITE_SHORT="nct2000.github.io/Fantasy-Class-Survey";
+const resultUrl=()=>SITE+"#r-"+LAST.code+"-"+LAST.ax.map(x=>x.pct).join("-");
 let SHAREFILE=null,CARDBLOB=null;
 async function prepShare(){SHAREFILE=null;try{const cv=await drawCard();const b=await new Promise(r=>cv.toBlob(r,"image/png"));SHAREFILE=new File([b],"my-fantasy-class.png",{type:"image/png"})}catch(e){}}
 function copyFallback(full){copyText(full).then(ok=>say(ok?"Copied to clipboard. Paste it anywhere to share.":"Could not copy automatically. Please copy this: "+full))}
 function doShare(){
   if(!LAST)return;
-  const text=shareText(),url=location.href.indexOf("http")===0?location.href:"",full=(text+" "+url).trim();
+  const text=shareText(),url=resultUrl(),full=(text+" "+url).trim();
   const textShare=()=>{if(navigator.share){navigator.share(url?{title:"Which fantasy class are you?",text,url}:{title:"Which fantasy class are you?",text}).catch(e=>{if(!e||e.name!=="AbortError")copyFallback(full)})}else copyFallback(full)};
   if(SHAREFILE&&navigator.canShare&&navigator.canShare({files:[SHAREFILE]})){navigator.share({files:[SHAREFILE],text:full}).catch(e=>{if(e&&e.name==="AbortError")return;textShare()});return}
   textShare();
@@ -435,8 +437,8 @@ async function drawCard(){
     const lg=g.createLinearGradient(320,0,760,0);lg.addColorStop(0,"#5bb4d6");lg.addColorStop(1,"#f2a93b");g.fillStyle=lg;g.fillRect(320,yy-6,440,12);
     g.beginPath();g.arc(320+(1-x.s)/2*440,yy,13,0,6.3);g.fillStyle="#fff";g.fill();g.lineWidth=5;g.strokeStyle=col;g.stroke();
     g.textAlign="center";g.font='600 22px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText(x.pct+"% "+x.win,W/2,yy+36)});
-  g.textAlign="center";g.font='600 28px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText("Neighboring classes: "+nb.map(n=>n.c[1]).join(", "),W/2,1235);
-  g.font='700 32px "Cinzel",serif';g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",W/2,1285);
+  g.textAlign="center";g.font='600 28px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText("Neighboring classes: "+nb.map(n=>n.c[1]).join(", "),W/2,1200);
+  g.font='700 32px "Cinzel",serif';g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",W/2,1245);g.font='600 24px "Crimson Pro",Georgia,serif';g.fillStyle="#b0a68a";g.fillText(SITE_SHORT,W/2,1282);
   return cv;
 }
 async function saveImage(){
@@ -497,7 +499,7 @@ function buildBlocks(g){
   const cols=["#f2542d","#7c5cff","#1fa97a","#22a7e8","#e8a317","#f0439a"];
   bl.push({h:100+4*84+20,draw(g,y){hdr(g,y,"🧬 Your personality code: "+code);ax.forEach((x,k)=>{const yy=y+100+k*84;g.textAlign="left";g.font=fT(26);g.fillStyle=x.s>=0?"#ffe2a0":"#8d856f";g.fillText(x.l,X,yy+8);g.textAlign="right";g.fillStyle=x.s<0?"#ffe2a0":"#8d856f";g.fillText(x.r,X+CW,yy+8);const lg=g.createLinearGradient(X+220,0,X+720,0);lg.addColorStop(0,"#5bb4d6");lg.addColorStop(1,"#f2a93b");g.fillStyle=lg;g.fillRect(X+220,yy-6,500,12);g.beginPath();g.arc(X+220+(1-x.s)/2*500,yy,13,0,6.3);g.fillStyle="#fff";g.fill();g.lineWidth=5;g.strokeStyle=glow;g.stroke();g.textAlign="center";g.font=fB(22);g.fillStyle="#b0a68a";g.fillText(x.pct+"% "+x.win,X+470,yy+40)})}});
   bl.push({h:100+nb.length*92+20,draw(g,y){hdr(g,y,"🔀 Neighboring classes");nb.forEach((r,k)=>{const yy=y+100+k*92;g.textAlign="left";g.font=fT(28);g.fillStyle=COL[r.c[1]];g.fillText(r.c[0]+" "+r.c[1]+"  "+r.code,X,yy+10);g.font=fB(24);g.fillStyle="#b0a68a";g.fillText(r.txt,X,yy+50)})}});
-  bl.push({h:130,draw(g,y){g.textAlign="center";g.font=fT(34);g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",540,y+60);g.font=fB(26);g.fillStyle="#b0a68a";g.fillText("A for-fun personality test",540,y+100)}});
+  bl.push({h:130,draw(g,y){g.textAlign="center";g.font=fT(34);g.fillStyle="#d9a441";g.fillText("Which fantasy class are you?",540,y+60);g.font=fB(26);g.fillStyle="#b0a68a";g.fillText(SITE_SHORT,540,y+100)}});
   return bl;
 }
 async function renderResult(mode){
@@ -550,7 +552,7 @@ async function saveFull(kind){
     }
   }catch(e){say(e&&e.code==="declined"?"Save cancelled.":"Could not save here. Try Save as image or another browser.")}
 }
-$("saveimg").onclick=()=>saveFull("png");$("savepdf").onclick=()=>saveFull("pdf");$("share").onclick=doShare;$("mshare").onclick=shareImage;$("mdl").onclick=()=>{if(CARDBLOB)saveBlob(CARDBLOB,"my-fantasy-class-"+LAST.c[1].toLowerCase()+".png")};
+$("saveimg").onclick=()=>saveFull("png");$("savepdf").onclick=()=>saveFull("pdf");$("share").onclick=doShare;$("mdl").onclick=()=>{if(CARDBLOB)saveBlob(CARDBLOB,"my-fantasy-class-"+LAST.c[1].toLowerCase()+".png")};
 $("mclose").onclick=()=>{$("modal").hidden=true};
 $("modal").onclick=e=>{if(e.target===$("modal"))$("modal").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").hidden=true});
@@ -582,6 +584,9 @@ function finish(){
   const sum=[0,0,0,0],cnt=[0,0,0,0],tb=[1,1,1,1];
   ans.forEach((v,k)=>{const q=QS[order[k]];sum[q[1]]+=v*q[2];cnt[q[1]]+=2;if(v)tb[q[1]]=v*q[2]});
   const ax=AXD.map((d,k)=>{const sc=sum[k]/cnt[k],f=sc===0?tb[k]>0:sc>0;return {l:d[0],r:d[1],s:sc,code:f?d[2]:d[3],win:f?d[0]:d[1],lose:f?d[1]:d[0],pct:Math.round(50+Math.abs(sc)*50),ph:AXP[k][f?0:1]}});
+  showResult(ax,true);
+}
+function showResult(ax,own){
   const code=ax.map(x=>x.code).join("");
   const c=CL.find(x=>x[1]===TYPES[code]);
   const nb=ax.map((x,k)=>({k,w:Math.abs(x.s)})).sort((p,q)=>p.w-q.w).slice(0,3).map(({k})=>{
@@ -590,11 +595,15 @@ function finish(){
     return {c:nc,code:cc.join(""),txt:"One dial away: "+ax[k].lose+" instead of "+ax[k].win+" (you scored "+ax[k].pct+"% "+ax[k].win+")"};
   });
   LAST={c,glow:COL[c[1]],code,ax,nb};prepShare();
-  const sv=store.get();if(sv){sv.cls=c[1];store.set(sv)}$("status").textContent=sv?"✔ Result saved on this device.":"";
+  let msg="";
+  if(own){const sv=store.get();if(sv){sv.cls=c[1];store.set(sv)}msg=sv?"✔ Result saved on this device.":"";try{history.replaceState(null,"","#"+resultUrl().split("#")[1])}catch(e){}}
+  $("status").textContent=msg;
+  $("r-eyebrow").textContent=own?"Your class is":"Shared result";
+  $("again").textContent=own?"↻ Take it again":"✨ Take the test yourself";
   $("r-icon").innerHTML=emb(c[1]);setTheme(c[1]);$("r-name").textContent=c[1];
   $("r-role").textContent=c[4];$("r-code").textContent="Type "+code;
   $("r-tag").textContent=c[2];$("r-desc").textContent=c[3];
-  $("r-you").textContent="Your personality code is "+code+": "+ax.map(x=>x.win+" ("+x.pct+"%)").join(", ")+". In short, "+ax.map(x=>x.ph).join("; ")+".";
+  $("r-you").textContent=(own?"Your":"The")+" personality code is "+code+": "+ax.map(x=>x.win+" ("+x.pct+"%)").join(", ")+". In short, "+ax.map(x=>x.ph).join("; ")+".";
   const D=DETAIL[c[1]],li=x=>"<li>"+x+"</li>";
   $("r-core").textContent=D.core;$("r-str").innerHTML=D.str.map(li).join("");$("r-blind").innerHTML=D.blind.map(li).join("");
   $("r-rel").textContent=D.rel;$("r-work").textContent=D.work;$("r-stress").textContent=D.stress;
@@ -605,9 +614,17 @@ function finish(){
   show("result");
   window.scrollTo(0,0);
 }
+function loadShared(){
+  const m=/^#r-([RV][ID][SL][GA])-(\d{2,3})-(\d{2,3})-(\d{2,3})-(\d{2,3})$/.exec(location.hash);
+  if(!m||!TYPES[m[1]])return false;
+  const pc=m.slice(2,6).map(Number);if(pc.some(v=>v<50||v>100))return false;
+  const ax=AXD.map((d,k)=>{const f=m[1][k]===d[2],sc=(f?1:-1)*(pc[k]-50)/50;return {l:d[0],r:d[1],s:sc,code:m[1][k],win:f?d[0]:d[1],lose:f?d[1]:d[0],pct:pc[k],ph:AXP[k][f?0:1]}});
+  showResult(ax,false);return true;
+}
 $("start").onclick=()=>{order=shuffle(QS.map((_,k)=>k));i=0;ans=[];show("quiz");render()};
 $("back").onclick=()=>{if(i>0){i--;render()}};
-$("again").onclick=()=>{setTheme("Wizard");refreshSaved();show("intro");window.scrollTo(0,0)};
+$("again").onclick=()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}setTheme("Wizard");refreshSaved();show("intro");window.scrollTo(0,0)};
+loadShared();window.addEventListener("hashchange",loadShared);
 </script>
 </body>
 </html>
